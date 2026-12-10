@@ -956,7 +956,7 @@ export async function mount(root, api) {
         parts.push(
           `<div class="mm-card-item">` +
             `<div class="mm-card-head"><b>${esc(acc.agent)}</b>${acc.plan ? `<span class="mm-badge">${esc(acc.plan)}</span>` : ""}${acc.user ? `<span class="mm-dim">${esc(acc.user)}</span>` : ""}` +
-            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-refresh">${esc(L.refreshAccBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-checkin">${esc(L.checkinBtn)}</button><button type="button" class="mm-button mm-btn-small mm-acc-test" data-id="${esc(acc.agent)}">Test</button><button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">Del</button></span></div>` +
+            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-refresh">${esc(L.refreshAccBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-checkin">${esc(L.checkinBtn)}</button><button type="button" class="mm-button mm-btn-small mm-acc-test" data-id="${esc(acc.agent)}" data-ukey="${esc(acc.agent + ":" + (acc.user || ""))}">Test</button><button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">Del</button></span></div>` +
             (acc.active === false ? `<div class="mm-card-meta mm-dim">inactive</div>` : "") +
             wins
               .map((w) => {
@@ -969,7 +969,7 @@ export async function mount(root, api) {
                   `</div>`;
               })
               .join("") +
-            (testResults["acc:" + acc.agent] ? `<div class="mm-card-meta ${testResults["acc:" + acc.agent].ok ? "mm-ok" : "mm-err"}">${testResults["acc:" + acc.agent].ok ? "✓" : "✗"} ${esc(testResults["acc:" + acc.agent].text || "")}</div>` : "") +
+            (testResults["acc:" + acc.agent + ":" + (acc.user || "")] ? `<div class="mm-card-meta ${testResults["acc:" + acc.agent + ":" + (acc.user || "")].ok ? "mm-ok" : "mm-err"}">${testResults["acc:" + acc.agent + ":" + (acc.user || "")].ok ? "✓" : "✗"} ${esc(testResults["acc:" + acc.agent + ":" + (acc.user || "")].text || "")}</div>` : "") +
             `</div>`,
         );
       }
@@ -1537,14 +1537,15 @@ export async function mount(root, api) {
     },
     "mm-acc-test": async (btn) => {
       const id = btn.dataset.id;
+      const ukey = btn.dataset.ukey || id;
       btn.disabled = true;
       btn.textContent = zh ? "测试中…" : "…";
       try {
         const res = await invoke("testProvider", { id, confirm: true });
         const last = res?.output?.slice(-2)?.join(" · ") || "";
-        testResults["acc:" + id] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
+        testResults[ukey] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
       } catch (err) {
-        testResults["acc:" + id] = { ok: false, text: String(err?.message || err).slice(0, 160) };
+        testResults[ukey] = { ok: false, text: String(err?.message || err).slice(0, 160) };
       }
       renderProviders();
     },
@@ -1558,14 +1559,14 @@ export async function mount(root, api) {
       });
       if (!ok) return;
       btn.disabled = true;
-      testResults["acc:" + id] = { ok: null, text: L.testing };
+      testResults["prov:" + id] = { ok: null, text: L.testing };
       renderProviders();
       try {
         const res = await invoke("testProvider", { id, confirm: true });
         const last = res?.output?.slice(-2)?.join(" · ") || "";
-        testResults["acc:" + id] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
+        testResults["prov:" + id] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
       } catch (err) {
-        testResults["acc:" + id] = { ok: false, text: String(err?.message || err).slice(0, 160) };
+        testResults["prov:" + id] = { ok: false, text: String(err?.message || err).slice(0, 160) };
       } finally {
         renderProviders();
       }
