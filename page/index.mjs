@@ -925,7 +925,7 @@ export async function mount(root, api) {
         if (pr.host) meta.push(`${esc(L.colHost)} ${esc(pr.host)}`);
         if (pr.modelsTotal != null) meta.push(`${esc(L.colModels)} ${pr.modelsExposed ?? "—"} / ${pr.modelsTotal}`);
         if (pr.fetchedAgo) meta.push(`${esc(L.colFetched)} ${esc(pr.fetchedAgo)}`);
-        const tr = testResults[pr.id];
+        const tr = testResults["prov:" + pr.id];
         parts.push(
           `<div class="mm-card-item">` +
             `<div class="mm-card-head"><b>${esc(pr.name)}</b><code>${esc(pr.id)}</code>${account}` +
@@ -969,7 +969,7 @@ export async function mount(root, api) {
                   `</div>`;
               })
               .join("") +
-            (testResults[acc.agent] ? `<div class="mm-card-meta ${testResults[acc.agent].ok ? "mm-ok" : "mm-err"}">${testResults[acc.agent].ok ? "✓" : "✗"} ${esc(testResults[acc.agent].text || "")}</div>` : "") +
+            (testResults["acc:" + acc.agent] ? `<div class="mm-card-meta ${testResults["acc:" + acc.agent].ok ? "mm-ok" : "mm-err"}">${testResults["acc:" + acc.agent].ok ? "✓" : "✗"} ${esc(testResults["acc:" + acc.agent].text || "")}</div>` : "") +
             `</div>`,
         );
       }
@@ -1542,9 +1542,9 @@ export async function mount(root, api) {
       try {
         const res = await invoke("testProvider", { id, confirm: true });
         const last = res?.output?.slice(-2)?.join(" · ") || "";
-        testResults[id] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
+        testResults["acc:" + id] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
       } catch (err) {
-        testResults[id] = { ok: false, text: String(err?.message || err).slice(0, 160) };
+        testResults["acc:" + id] = { ok: false, text: String(err?.message || err).slice(0, 160) };
       }
       renderProviders();
     },
@@ -1558,14 +1558,14 @@ export async function mount(root, api) {
       });
       if (!ok) return;
       btn.disabled = true;
-      testResults[id] = { ok: null, text: L.testing };
+      testResults["acc:" + id] = { ok: null, text: L.testing };
       renderProviders();
       try {
         const res = await invoke("testProvider", { id, confirm: true });
         const last = res?.output?.slice(-2)?.join(" · ") || "";
-        testResults[id] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
+        testResults["acc:" + id] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
       } catch (err) {
-        testResults[id] = { ok: false, text: String(err?.message || err).slice(0, 160) };
+        testResults["acc:" + id] = { ok: false, text: String(err?.message || err).slice(0, 160) };
       } finally {
         renderProviders();
       }
