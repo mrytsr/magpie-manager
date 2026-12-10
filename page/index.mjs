@@ -958,7 +958,7 @@ export async function mount(root, api) {
         parts.push(
           `<div class="mm-card-item">` +
             `<div class="mm-card-head"><b>${esc(acc.agent)}</b>${acc.plan ? `<span class="mm-badge">${esc(acc.plan)}</span>` : ""}${acc.user ? `<span class="mm-dim">${esc(acc.user)}</span>` : ""}` +
-            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-refresh">${esc(L.refreshAccBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-checkin">${esc(L.checkinBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-test" data-agent="${esc(acc.agent)}" data-pid="${esc(acc.agent)}">${esc(L.testAcc)}</button><button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">${esc(L.delAcc)}</button></span></div>` +
+            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-refresh">${esc(L.refreshAccBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-checkin">${esc(L.checkinBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-test" class="mm-act-test mm-btn-small" data-id="${esc(acc.agent)}">${esc(L.testAcc)}</button><button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">${esc(L.delAcc)}</button></span></div>` +
             (acc.active === false ? `<div class="mm-card-meta mm-dim">inactive</div>` : "") +
             wins
               .map((w) => {
@@ -1235,38 +1235,7 @@ export async function mount(root, api) {
   };
 
   const actions = {
-    "acc-test": async (btn) => {
-      const pid = btn.dataset.pid;
-      if (!pid) return;
-      btn.disabled = true;
-      btn.textContent = zh ? "测试中…" : "testing…";
-      const maxAttempts = 3;
-      let lastErr = "";
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        try {
-          const res = await api.call("testProvider", { id: pid, confirm: true }).catch((e) => ({ ok: false, error: String(e?.message || e) }));
-          const last = res?.output?.slice(-2)?.join(" · ") || "";
-          if (res?.ok) {
-            toast(`${zh ? "连通正常" : "reachable"} — ${last.slice(0, 100)}`, true);
-            btn.textContent = zh ? "✓ 连通" : "✓ OK";
-            lastErr = "";
-            break;
-          }
-          lastErr = String(res?.error || last || `attempt ${attempt}`);
-          console.warn(`[mm] acc-test attempt ${attempt}/${maxAttempts} failed:`, lastErr);
-          if (attempt < maxAttempts) await new Promise(r => setTimeout(r, 1500));
-        } catch (err) {
-          lastErr = String(err?.message || err);
-          console.warn(`[mm] acc-test attempt ${attempt} error:`, lastErr);
-          if (attempt < maxAttempts) await new Promise(r => setTimeout(r, 1500));
-        }
-      }
-      if (lastErr) {
-        toast(`${T("opFail")}: ${lastErr.slice(0, 160)}`, false);
-        btn.textContent = zh ? "✗ 失败" : "✗ fail";
-      }
-      setTimeout(() => { btn.disabled = false; btn.textContent = zh ? "测试" : "Test"; }, 5000);
-    },
+    
     "acc-del": async (btn) => {
       const agent = btn.dataset.agent;
       const okc = await askConfirm({
