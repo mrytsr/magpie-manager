@@ -1241,33 +1241,6 @@ export async function mount(root, api) {
   };
 
   const actions = {
-    "plugin-login": async (btn) => {
-      const provider = contentEl.querySelector(".mm-login-provider")?.value.trim();
-      if (!provider) return;
-      const warn = zh
-        ? "部分厂商（如腾讯）可能暂停检测到在非官方客户端使用的账号；继续登录？"
-        : "Some vendors may suspend accounts seen used outside their own app; continue?";
-      const ok = await askConfirm({ title: L.pluginLoginTitle, body: `${provider} — ${warn}`, danger: true, okLabel: L.startLogin, cancelLabel: L.cancel });
-      if (!ok) return;
-      try {
-        const res = await invoke("pluginLogin", { provider, confirm: true });
-        if (res?.ok && res.taskId) await startFollow(res.taskId, "providers");
-        else toast(`${L.opFail}: ${String(res?.error || "").slice(0, 160)}`, false);
-      } catch (err) {
-        toast(`${L.opFail}: ${String(err?.message || err).slice(0, 160)}`, false);
-      }
-    },
-    "accounts-add": async () => {
-      const agent = contentEl.querySelector(".mm-add-agent")?.value;
-      const host = contentEl.querySelector(".mm-add-ghe")?.value.trim();
-      try {
-        const res = await invoke("accountsAdd", { agent, host: host || undefined, confirm: true });
-        if (res?.ok && res.taskId) await startFollow(res.taskId, "providers");
-        else toast(`${L.opFail}: ${String(res?.error || "").slice(0, 160)}`, false);
-      } catch (err) {
-        toast(`${L.opFail}: ${String(err?.message || err).slice(0, 160)}`, false);
-      }
-    },
     "acc-refresh": () => {
       mutate("accountOp", { op: "refresh" }, { title: L.refreshAccBtn, body: "magpie accounts refresh", okLabel: L.refreshAccBtn, cancelLabel: L.cancel }, L.opOk);
     },
