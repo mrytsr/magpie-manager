@@ -213,6 +213,8 @@ export async function mount(root, api) {
         loading: "加载中…",
         testAcc: "测试",
         delAcc: "删除",
+        refreshAccBtn: "续签",
+        checkinBtn: "签到",
         refresh: "刷新",
         refreshing: "刷新中…",
         logsExpand: "日志（magpie.service）——点击展开",
@@ -426,6 +428,8 @@ export async function mount(root, api) {
         loading: "Loading…",
         testAcc: "Test",
         delAcc: "Remove",
+        refreshAccBtn: "Refresh",
+        checkinBtn: "Check-in",
         refresh: "Refresh",
         refreshing: "Refreshing…",
         logsExpand: "Logs (magpie.service) — click to expand",
@@ -954,8 +958,7 @@ export async function mount(root, api) {
         parts.push(
           `<div class="mm-card-item">` +
             `<div class="mm-card-head"><b>${esc(acc.agent)}</b>${acc.plan ? `<span class="mm-badge">${esc(acc.plan)}</span>` : ""}${acc.user ? `<span class="mm-dim">${esc(acc.user)}</span>` : ""}` +
-            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-test" data-agent="${esc(acc.agent)}">${esc(L.testAcc)}</button>
-            <button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">${esc(L.delAcc)}</button></span></div>` +
+            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-refresh">${esc(L.refreshAccBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-checkin">${esc(L.checkinBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-test" data-agent="${esc(acc.agent)}">${esc(L.testAcc)}</button><button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">${esc(L.delAcc)}</button></span></div>` +
             (acc.active === false ? `<div class="mm-card-meta mm-dim">inactive</div>` : "") +
             wins
               .map((w) => {
@@ -979,18 +982,6 @@ export async function mount(root, api) {
     }
     parts.push(`</div>`);
 
-
-    // 账号操作
-    parts.push(`<div class="mm-card"><div class="mm-card-title">${esc(L.opsTitle)}</div>` +
-      `<div class="mm-inline-form">` +
-        `<button type="button" class="mm-button" data-action="acc-refresh">${esc(L.refreshAccBtn)}</button>` +
-        `<button type="button" class="mm-button" data-action="acc-checkin">${esc(L.checkinBtn)}</button>` +
-      `</div>` +
-      `<div class="mm-inline-form mm-sw-switchform" style="display:none">` +
-        `<input class="mm-input mm-sw-who" type="text" spellcheck="false" placeholder="${esc(L.whoPh)}"/>` +
-        `<button type="button" class="mm-button mm-btn-primary" data-action="account-switch">${esc(L.switchBtn)}</button>` +
-      `</div>` +
-    `</div>`);
 
     // 任务输出（登录/导入流式日志）
     parts.push(`<div class="mm-card"><div class="mm-card-title">${esc(L.taskLog)}</div><div id="mm-tasklog"></div></div>`);
