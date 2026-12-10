@@ -129,7 +129,6 @@ function renderInfo(el, zh, data) {
         `</div>`,
     );
   }
-  if (statusline?.line) rows.push(`<div class="mm-row mm-statusline">${esc(statusline.line)}</div>`);
   if (usage?.ok && u.calls !== undefined) {
     rows.push(
       `<div class="mm-row">${esc(L.usage)} <b>${esc(fmtInt(u.calls))}</b> ${esc(L.calls)}` +
