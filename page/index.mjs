@@ -987,42 +987,6 @@ export async function mount(root, api) {
     contentEl.innerHTML = parts.join("");
     renderTaskLogInto(contentEl.querySelector("#mm-tasklog"));
 
-    // 账号卡片按钮事件
-    for (const btn of contentEl.querySelectorAll('[data-action="acc-refresh"]')) {
-      btn.addEventListener("click", async () => {
-        const res = await invoke("accountOp", { op: "refresh", confirm: true }).catch(() => null);
-        toast(res?.ok ? "✓" : "✗", Boolean(res?.ok));
-      });
-    }
-    for (const btn of contentEl.querySelectorAll('[data-action="acc-checkin"]')) {
-      btn.addEventListener("click", async () => {
-        const res = await invoke("accountOp", { op: "checkin", confirm: true }).catch(() => null);
-        toast(res?.ok ? "✓" : "✗", Boolean(res?.ok));
-      });
-    }
-    for (const btn of contentEl.querySelectorAll(".mm-act-test")) {
-      btn.addEventListener("click", async () => {
-        const id = btn.dataset.id;
-        btn.disabled = true;
-        try {
-          const res = await invoke("testProvider", { id, confirm: true });
-          const last = res?.output?.slice(-2)?.join(" · ") || "";
-          testResults[id] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
-        } catch (err) {
-          testResults[id] = { ok: false, text: String(err?.message || err).slice(0, 160) };
-        }
-        renderProviders();
-      });
-    }
-    for (const btn of contentEl.querySelectorAll(".mm-act-accdel")) {
-      btn.addEventListener("click", async () => {
-        const agent = btn.dataset.agent;
-        const okc = confirm(zh ? `Forget ${agent}?` : `Forget ${agent}?`);
-        if (!okc) return;
-        const res = await invoke("accountForget", { agent, confirm: true }).catch(() => null);
-        toast(res?.ok ? "✓" : "✗", Boolean(res?.ok));
-      });
-    }
   }
 
   function renderMaintain() {
