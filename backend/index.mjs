@@ -38,6 +38,14 @@ const TASK_LINE_CAP = 4096;
 const LAST_KNOWN_FILE = "last-known.json";
 
 export async function activate(ctx) {
+  // 防止未捕获的异常/拒绝杀掉后端进程（官方 host 不会自动重启已崩溃的后端）
+  process.on("uncaughtException", (err) => {
+    console.error("[magpie-manager] uncaughtException:", err?.stack || err);
+  });
+  process.on("unhandledRejection", (reason) => {
+    console.error("[magpie-manager] unhandledRejection:", String(reason?.stack || reason).slice(0, 500));
+  });
+
   try {
     mkdirSync(ctx.dataDir, { recursive: true });
   } catch {
