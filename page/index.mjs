@@ -1240,22 +1240,32 @@ export async function mount(root, api) {
       if (!pid) return;
       btn.disabled = true;
       btn.textContent = zh ? "测试中…" : "testing…";
-      try {
-        const res = await api.call("testProvider", { id: pid, confirm: true }).catch((e) => ({ ok: false, error: String(e?.message || e) }));
-        const last = res?.output?.slice(-2)?.join(" · ") || "";
-        if (res?.ok) {
-          toast(`${zh ? "连通正常" : "reachable"} — ${last.slice(0, 100)}`, true);
-          btn.textContent = zh ? "✓ 连通" : "✓ OK";
-        } else {
-          toast(`${zh ? "测试失败" : "test failed"} — ${String(res?.error || last || "").slice(0, 160)}`, false);
-          btn.textContent = zh ? "✗ 失败" : "✗ fail";
+      const maxAttempts = 3;
+      let lastErr = "";
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const res = await api.call("testProvider", { id: pid, confirm: true }).catch((e) => ({ ok: false, error: String(e?.message || e) }));
+          const last = res?.output?.slice(-2)?.join(" · ") || "";
+          if (res?.ok) {
+            toast(`${zh ? "连通正常" : "reachable"} — ${last.slice(0, 100)}`, true);
+            btn.textContent = zh ? "✓ 连通" : "✓ OK";
+            lastErr = "";
+            break;
+          }
+          lastErr = String(res?.error || last || `attempt ${attempt}`);
+          console.warn(`[mm] acc-test attempt ${attempt}/${maxAttempts} failed:`, lastErr);
+          if (attempt < maxAttempts) await new Promise(r => setTimeout(r, 1500));
+        } catch (err) {
+          lastErr = String(err?.message || err);
+          console.warn(`[mm] acc-test attempt ${attempt} error:`, lastErr);
+          if (attempt < maxAttempts) await new Promise(r => setTimeout(r, 1500));
         }
-      } catch (err) {
-        toast(`${zh ? "测试失败" : "test failed"}`, false);
-        btn.textContent = zh ? "✗ 失败" : "✗ fail";
-      } finally {
-        setTimeout(() => { btn.disabled = false; btn.textContent = zh ? "测试" : "Test"; }, 5000);
       }
+      if (lastErr) {
+        toast(`${T("opFail")}: ${lastErr.slice(0, 160)}`, false);
+        btn.textContent = zh ? "✗ 失败" : "✗ fail";
+      }
+      setTimeout(() => { btn.disabled = false; btn.textContent = zh ? "测试" : "Test"; }, 5000);
     },
     "acc-del": async (btn) => {
       const agent = btn.dataset.agent;
