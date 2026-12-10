@@ -11,8 +11,8 @@
     "zh-CN": "监控并管理本机 Magpie 网关：服务状态、各 agent 当前模型、provider 额度、用量统计与服务日志实时流。"
   },
   "details": {
-    "en": "# Magpie Manager\n\nA read-only control panel for the [Magpie](https://usemagpie.ai) gateway on this machine:\n\n- **Overview** — service state, gateway version/uptime, statusline, usage summary (today / 7d / 30d), provider quota bars.\n- **Agents** — every agent Magpie manages and the model each one currently uses.\n- **Quotas & Usage** — quota windows per provider and the latest gateway requests.\n- **Profiles** — saved model profiles.\n- **Service & Logs** — live `journalctl` stream for the Magpie service with pause/filter.\n\nAll data comes from Magpie's local gateway (`127.0.0.1:3425`) and the `magpie` CLI; the extension never writes Magpie's config files. Model switching, profiles, service control and install/uninstall arrive in later versions.",
-    "zh-CN": "# Magpie 管家\n\n本机 [Magpie](https://usemagpie.ai) 网关的只读控制面板：\n\n- **概览** —— 服务状态、网关版本/运行时长、statusline、用量摘要（今日 / 7 天 / 30 天）、provider 额度进度条。\n- **Agents** —— Magpie 托管的全部 agent 及各自当前使用的模型。\n- **额度与用量** —— 各 provider 的额度窗口与最近的网关请求明细。\n- **Profiles** —— 已保存的模型快照。\n- **服务与日志** —— Magpie 服务的 `journalctl` 实时日志流，支持暂停与过滤。\n\n数据全部来自 Magpie 本地网关（`127.0.0.1:3425`）与 `magpie` CLI，本扩展绝不直接写 Magpie 的配置文件。切模型、profiles、服务控制与安装/卸载将在后续版本提供。"
+    "en": "### Magpie Manager for CodexHost\n\nManage the local [Magpie](https://usemagpie.ai) gateway — providers, subscription accounts, agents, usage and service — from CodexHost Web or Desktop.\n\n- **Overview**: service/gateway status, usage summary (today/7d/30d), provider quota bars, latest requests (collapsed)\n- **Agents**: managed agents with per-agent model switch (inline dropdown), disconnect\n- **Providers · Accounts**: preset/custom provider add, local config scan+import, provider list (test connectivity, remove), subscription accounts (credits bars, refresh/check-in/test/remove)\n- **Maintenance**: install/reinstall (official install.sh), update (check+run), uninstall (confirm word), service start/stop/restart, profiles (apply/rename/delete/save), collapsed journalctl logs, backup/restore (cross-machine)\n- **Widget**: status pill with popup (service, usage, quotas, model switcher)\n\nAll mutations go through the magpie CLI with confirm dialogs. Mobile-first card layout.",
+    "zh-CN": "### CodexHost 的 Magpie 管理扩展\n\n在 CodexHost Web / Desktop 中管理本机 [Magpie](https://usemagpie.ai) 网关——providers、订阅账号、agents、用量与服务。\n\n- **概览**：服务/网关状态、用量摘要（今日/7天/30天）、Provider 额度条、最近请求（折叠）\n- **Agents**：托管的 agent 列表、内联切模型、断开\n- **Providers·账号**：预设/自定义添加、本机扫描导入、provider 列表（测试连通、删除）、订阅账号（credits 进度条、续签/签到/测试/删除）\n- **维护**：安装/重装（官方 install.sh）、升级（检查+执行）、卸载（确认词）、服务启停、Profiles（应用/重命名/删除/保存）、折叠日志、跨机迁移（备份/恢复）\n- **Widget**：状态胶囊 + 弹窗（服务、用量、额度、切模型）\n\n所有变更操作通过 magpie CLI 执行并带确认对话框。移动端卡片布局。"
   },
   "categories": [
     "tools",
@@ -58,5 +58,5 @@
     "entry": "backend/index.mjs"
   },
   "author": "mrytsr",
-  "repository": "https://github.com/mrytsr/codexhost-extension-magpie-manager"
+  "repository": "https://github.com/mrytsr/magpie-manager"
 }
