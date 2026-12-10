@@ -976,26 +976,6 @@ export async function mount(root, api) {
     }
     parts.push(`</div>`);
 
-    // 登录 / 加账号
-    parts.push(`<div class="mm-card"><div class="mm-card-title">${esc(L.signinTitle)}</div>`);
-    parts.push(`<div class="mm-section"><div class="mm-section-title">${esc(L.pluginLoginTitle)}</div>` +
-      `<div class="mm-inline-form">` +
-        `<input class="mm-input mm-login-provider" type="text" spellcheck="false" placeholder="${esc(L.providerIdPh)}" value="workbuddy"/>` +
-        `<button type="button" class="mm-button mm-btn-primary" data-action="plugin-login">${esc(L.startLogin)}</button>` +
-      `</div></div>`);
-    parts.push(`<div class="mm-section"><div class="mm-section-title">${esc(L.accountsAddTitle)}</div>` +
-      `<div class="mm-inline-form">` +
-        `<select class="mm-select mm-add-agent">` +
-          `<option value="claude">${esc(L.agentClaude)}</option>` +
-          `<option value="chatgpt">${esc(L.agentChatgpt)}</option>` +
-          `<option value="google">${esc(L.agentGoogle)}</option>` +
-          `<option value="antigravity">${esc(L.agentAntigravity)}</option>` +
-          `<option value="copilot">${esc(L.agentCopilot)}</option>` +
-        `</select>` +
-        `<input class="mm-input mm-add-ghe" type="text" spellcheck="false" placeholder="${esc(L.ghePh)}"/>` +
-        `<button type="button" class="mm-button mm-btn-primary" data-action="accounts-add">${esc(L.startLogin)}</button>` +
-      `</div></div>`);
-    parts.push(`</div>`);
 
     // 账号操作
     parts.push(`<div class="mm-card"><div class="mm-card-title">${esc(L.opsTitle)}</div>` +
