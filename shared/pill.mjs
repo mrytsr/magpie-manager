@@ -229,7 +229,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
     const statusEl = container.querySelector(".mm-sw-status");
 
     const fillAgents = (agents) => {
-      const list = (agents || []).filter((a) => a.id && a.idKnown !== false);
+      const list = (agents || []).filter((a) => a.connected && a.id && a.idKnown !== false);
       agentSel.innerHTML = list.length
         ? list
             .map(
@@ -257,6 +257,12 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
               )
               .join("")
           : `<option value="">${esc(L.none)}</option>`;
+        // 自动选中 agent 当前正在用的模型
+        const agent = (agentsCache?.ok ? agentsCache.agents : []).find((a) => a.id === agentId);
+        if (agent?.model) {
+          const match = modelSel.querySelector(`option[value="${CSS.escape(agent.model)}"]`);
+          if (match) modelSel.value = agent.model;
+        }
       } catch {
         modelSel.innerHTML = `<option value="">${esc(L.none)}</option>`;
       }
