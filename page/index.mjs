@@ -956,7 +956,7 @@ export async function mount(root, api) {
         parts.push(
           `<div class="mm-card-item">` +
             `<div class="mm-card-head"><b>${esc(acc.agent)}</b>${acc.plan ? `<span class="mm-badge">${esc(acc.plan)}</span>` : ""}${acc.user ? `<span class="mm-dim">${esc(acc.user)}</span>` : ""}` +
-            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-refresh">${esc(L.refreshAccBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-checkin">${esc(L.checkinBtn)}</button><button type="button" class="mm-button mm-btn-small mm-act-test" data-id="${esc(acc.agent)}">Test</button><button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">Del</button></span></div>` +
+            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-refresh">${esc(L.refreshAccBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-checkin">${esc(L.checkinBtn)}</button><button type="button" class="mm-button mm-btn-small mm-acc-test" data-id="${esc(acc.agent)}">Test</button><button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">Del</button></span></div>` +
             (acc.active === false ? `<div class="mm-card-meta mm-dim">inactive</div>` : "") +
             wins
               .map((w) => {
@@ -1534,6 +1534,19 @@ export async function mount(root, api) {
       } finally {
         btn.disabled = false;
       }
+    },
+    "mm-acc-test": async (btn) => {
+      const id = btn.dataset.id;
+      btn.disabled = true;
+      btn.textContent = zh ? "测试中…" : "…";
+      try {
+        const res = await invoke("testProvider", { id, confirm: true });
+        const last = res?.output?.slice(-2)?.join(" · ") || "";
+        testResults[id] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
+      } catch (err) {
+        testResults[id] = { ok: false, text: String(err?.message || err).slice(0, 160) };
+      }
+      renderProviders();
     },
     "mm-act-test": async (btn) => {
       const id = btn.dataset.id;
