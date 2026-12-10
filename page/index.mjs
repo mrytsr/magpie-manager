@@ -211,6 +211,8 @@ export async function mount(root, api) {
         noLogs: "暂无日志",
         readErr: "读取失败",
         loading: "加载中…",
+        testAcc: "测试",
+        delAcc: "删除",
         refresh: "刷新",
         refreshing: "刷新中…",
         logsExpand: "日志（magpie.service）——点击展开",
@@ -250,7 +252,6 @@ export async function mount(root, api) {
         checkinBtn: "WorkBuddy 签到",
         switchTitle: "切换账号",
         whoPh: "email 或别名",
-        switchBtn: "切换",
         migrationTitle: "跨机迁移（备份 / 恢复）",
         backupTitle: "备份",
         backupDesc: "生成 passphrase 密封的备份文件（providers/keys/profiles/agent 设置/用量历史），保存在服务器上。",
@@ -423,6 +424,8 @@ export async function mount(root, api) {
         noLogs: "No logs",
         readErr: "read failed",
         loading: "Loading…",
+        testAcc: "Test",
+        delAcc: "Remove",
         refresh: "Refresh",
         refreshing: "Refreshing…",
         logsExpand: "Logs (magpie.service) — click to expand",
@@ -462,7 +465,6 @@ export async function mount(root, api) {
         checkinBtn: "WorkBuddy check-in",
         switchTitle: "Switch account",
         whoPh: "email or alias",
-        switchBtn: "Switch",
         migrationTitle: "Cross-machine (backup / restore)",
         backupTitle: "Backup",
         backupDesc: "Creates a passphrase-sealed backup (providers/keys/profiles/agent settings/usage), saved on the server.",
@@ -952,7 +954,8 @@ export async function mount(root, api) {
         parts.push(
           `<div class="mm-card-item">` +
             `<div class="mm-card-head"><b>${esc(acc.agent)}</b>${acc.plan ? `<span class="mm-badge">${esc(acc.plan)}</span>` : ""}${acc.user ? `<span class="mm-dim">${esc(acc.user)}</span>` : ""}` +
-            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-switch-form" data-agent="${esc(acc.agent)}">${esc(L.switchBtn)}</button></span></div>` +
+            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-test" data-agent="${esc(acc.agent)}">${esc(L.testAcc)}</button>
+            <button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">${esc(L.delAcc)}</button></span></div>` +
             (acc.active === false ? `<div class="mm-card-meta mm-dim">inactive</div>` : "") +
             wins
               .map((w) => {
@@ -1241,44 +1244,32 @@ export async function mount(root, api) {
   };
 
   const actions = {
+    "acc-test": async () => {
+      await refreshData();
+      toast(zh ? "账号数据已刷新" : "Account data refreshed", true);
+      render();
+    },
+    "acc-del": async (btn) => {
+      const agent = btn.dataset.agent;
+      const okc = await askConfirm({
+        title: zh ? "移除账号" : "Remove account",
+        body: `${agent} — ${zh ? "将从 magpie Forget 该账号" : "will be forgotten from magpie"}`,
+        danger: true,
+        okLabel: zh ? "移除" : "Remove",
+        cancelLabel: zh ? "取消" : "Cancel",
+      });
+      if (!okc) return;
+      const res = await api.call("accountForget", { agent, confirm: true }).catch(() => null);
+      if (res?.ok) { toast(zh ? "已移除" : "removed", true); await refreshData(); render(); }
+      else toast(zh ? "移除失败" : "remove failed", false);
+    },
     "acc-refresh": () => {
       mutate("accountOp", { op: "refresh" }, { title: L.refreshAccBtn, body: "magpie accounts refresh", okLabel: L.refreshAccBtn, cancelLabel: L.cancel }, L.opOk);
     },
     "acc-checkin": () => {
       mutate("accountOp", { op: "checkin" }, { title: L.checkinBtn, body: "magpie accounts checkin", okLabel: L.checkinBtn, cancelLabel: L.cancel }, L.opOk);
     },
-    "acc-switch-form": (btn) => {
-      const form = contentEl.querySelector(".mm-sw-switchform");
-      if (form) {
-        form.style.display = form.style.display === "none" ? "flex" : "none";
-        form.dataset.agent = btn.dataset.agent || "";
-      }
-    },
-    "account-switch": async () => {
-      const form = contentEl.querySelector(".mm-sw-switchform");
-      const agent = form?.dataset.agent;
-      const who = form?.querySelector(".mm-sw-who")?.value.trim();
-      if (!agent || !who) return;
-      const ok = await askConfirm({
-        title: L.switchTitle,
-        body: [`${agent} → `, { code: who }],
-        okLabel: L.switchBtn,
-        cancelLabel: L.cancel,
-      });
-      if (!ok) return;
-      try {
-        const res = await invoke("accountSwitch", { agent, who, confirm: true });
-        if (res?.ok) {
-          toast(L.opOk, true);
-          data.accounts = null;
-          lastSig.accounts = "";
-          tick();
-        } else toast(`${L.opFail}: ${String(res?.error || res?.output?.slice(-1)?.[0] || "").slice(0, 160)}`, false);
-      } catch (err) {
-        toast(`${L.opFail}: ${String(err?.message || err).slice(0, 160)}`, false);
-      }
-    },
-    "backup-run": async () => {
+            "backup-run": async () => {
       const passphrase = contentEl.querySelector(".mm-backup-pass")?.value || "";
       if (passphrase.length < 8) {
         toast(`${L.passphrasePh}`, false);

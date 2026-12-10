@@ -827,6 +827,15 @@ export async function activate(ctx) {
     return { ...r, op };
   });
 
+  handle("accountForget", async (params = {}) => {
+    if (!gateConfirm(params)) return { ok: false, needConfirm: true };
+    const { agent } = params;
+    if (typeof agent !== "string" || !AGENT_ID_RE.test(agent)) return { ok: false, error: "invalid agent" };
+    const r = await runMagpie(["accounts", "signin", agent, "forget", params.label || agent]);
+    cache.delete("accounts");
+    return { ...r, agent };
+  });
+
   handle("accountSwitch", async (params = {}) => {
     if (!gateConfirm(params)) return { ok: false, needConfirm: true };
     const { agent, who } = params;
