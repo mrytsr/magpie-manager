@@ -1,0 +1,62 @@
+{
+  "manifestVersion": 2,
+  "id": "magpie-manager",
+  "name": {
+    "en": "Magpie Manager",
+    "zh-CN": "Magpie 管家"
+  },
+  "version": "1.4.8",
+  "description": {
+    "en": "Monitor and manage the local Magpie gateway: service status, per-agent models, provider quotas, usage, and live service logs.",
+    "zh-CN": "监控并管理本机 Magpie 网关：服务状态、各 agent 当前模型、provider 额度、用量统计与服务日志实时流。"
+  },
+  "details": {
+    "en": "# Magpie Manager\n\nA read-only control panel for the [Magpie](https://usemagpie.ai) gateway on this machine:\n\n- **Overview** — service state, gateway version/uptime, statusline, usage summary (today / 7d / 30d), provider quota bars.\n- **Agents** — every agent Magpie manages and the model each one currently uses.\n- **Quotas & Usage** — quota windows per provider and the latest gateway requests.\n- **Profiles** — saved model profiles.\n- **Service & Logs** — live `journalctl` stream for the Magpie service with pause/filter.\n\nAll data comes from Magpie's local gateway (`127.0.0.1:3425`) and the `magpie` CLI; the extension never writes Magpie's config files. Model switching, profiles, service control and install/uninstall arrive in later versions.",
+    "zh-CN": "# Magpie 管家\n\n本机 [Magpie](https://usemagpie.ai) 网关的只读控制面板：\n\n- **概览** —— 服务状态、网关版本/运行时长、statusline、用量摘要（今日 / 7 天 / 30 天）、provider 额度进度条。\n- **Agents** —— Magpie 托管的全部 agent 及各自当前使用的模型。\n- **额度与用量** —— 各 provider 的额度窗口与最近的网关请求明细。\n- **Profiles** —— 已保存的模型快照。\n- **服务与日志** —— Magpie 服务的 `journalctl` 实时日志流，支持暂停与过滤。\n\n数据全部来自 Magpie 本地网关（`127.0.0.1:3425`）与 `magpie` CLI，本扩展绝不直接写 Magpie 的配置文件。切模型、profiles、服务控制与安装/卸载将在后续版本提供。"
+  },
+  "categories": [
+    "tools",
+    "integrations"
+  ],
+  "icon": "assets/icon.png",
+  "settingsSchema": [
+    {
+      "key": "gatewayUrl",
+      "type": "string",
+      "label": {
+        "en": "Gateway URL (default http://127.0.0.1:3425)",
+        "zh-CN": "网关地址（默认 http://127.0.0.1:3425）"
+      },
+      "default": "http://127.0.0.1:3425"
+    },
+    {
+      "key": "magpieBin",
+      "type": "string",
+      "label": {
+        "en": "magpie binary path (default ~/.local/bin/magpie)",
+        "zh-CN": "magpie 二进制路径（默认 ~/.local/bin/magpie）"
+      },
+      "default": "~/.local/bin/magpie"
+    }
+  ],
+  "page": {
+    "apiVersion": 1,
+    "entry": "page/index.mjs",
+    "style": "page/style.css",
+    "title": {
+      "en": "Magpie Manager",
+      "zh-CN": "Magpie 管家"
+    }
+  },
+  "web": {
+    "apiVersion": 1,
+    "entry": "web/index.mjs",
+    "style": "web/style.css"
+  },
+  "backend": {
+    "apiVersion": 1,
+    "entry": "backend/index.mjs"
+  },
+  "author": "mrytsr",
+  "repository": "https://github.com/mrytsr/codexhost-extension-magpie-manager"
+}

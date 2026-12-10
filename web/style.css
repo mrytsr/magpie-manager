@@ -1,0 +1,156 @@
+/* Magpie Manager — status pill + popover (widget & web injection) */
+
+.mm-widget-root,
+.mm-web-root {
+  display: inline-flex;
+  align-items: center;
+}
+
+.mm-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: rgba(128, 128, 128, 0.08);
+  color: inherit;
+  cursor: pointer;
+  max-width: 260px;
+}
+
+.mm-pill-label {
+  font-weight: 600;
+}
+
+.mm-pill-extra {
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.mm-dot--ok {
+  background: #30a46c;
+}
+
+.mm-dot--warn {
+  background: #f5a524;
+}
+
+.mm-dot--down {
+  background: #e5484d;
+}
+
+.mm-dot--none {
+  background: rgba(128, 128, 128, 0.5);
+}
+
+.mm-popover {
+  position: fixed;
+  z-index: 2147483000;
+  width: 300px;
+  box-sizing: border-box;
+  background: #1e2128;
+  color: #e8eaf0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.mm-popover .mm-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  flex-wrap: wrap;
+}
+
+.mm-popover .mm-row-head {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 5px;
+  margin-bottom: 3px;
+}
+
+.mm-popover .mm-foot {
+  opacity: 0.55;
+  font-size: 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 6px;
+  margin-top: 5px;
+}
+
+.mm-popover .mm-statusline {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+.mm-popover .mm-dim {
+  opacity: 0.6;
+  font-weight: 400;
+}
+
+.mm-popover .mm-err {
+  color: #ff7d80;
+}
+
+.mm-popover .mm-q {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 11px;
+}
+
+.mm-popover .mm-q-name {
+  width: 96px;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mm-popover .mm-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.mm-popover .mm-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.mm-popover .mm-bar--ok {
+  background: #30a46c;
+}
+
+.mm-popover .mm-bar--warn {
+  background: #f5a524;
+}
+
+.mm-popover .mm-bar--down {
+  background: #e5484d;
+}
+
+.mm-popover .mm-q-val {
+  min-width: 64px;
+  text-align: right;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
