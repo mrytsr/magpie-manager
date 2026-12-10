@@ -1538,16 +1538,29 @@ export async function mount(root, api) {
     "mm-acc-test": async (btn) => {
       const id = btn.dataset.id;
       const ukey = btn.dataset.ukey || id;
+      const label = btn.closest(".mm-card-item")?.querySelector(".mm-card-head b")?.textContent || id;
       btn.disabled = true;
       btn.textContent = zh ? "测试中…" : "…";
+      let result = null;
       try {
         const res = await invoke("testProvider", { id, confirm: true });
-        const last = res?.output?.slice(-2)?.join(" · ") || "";
-        testResults[ukey] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
+        const last = res?.output?.slice(-3)?.join("\n") || "";
+        result = { ok: Boolean(res?.ok), text: last || String(res?.error || "") };
+        testResults[ukey] = { ok: result.ok, text: result.text.slice(0, 160) };
       } catch (err) {
-        testResults[ukey] = { ok: false, text: String(err?.message || err).slice(0, 160) };
+        result = { ok: false, text: String(err?.message || err) };
+        testResults[ukey] = { ok: false, text: result.text.slice(0, 160) };
       }
       renderProviders();
+      await askConfirm({
+        title: `${label} — ${result.ok ? (zh ? "✓ 连通正常" : "✓ reachable") : (zh ? "✗ 测试失败" : "✗ failed")}`,
+        body: [{ code: result.text || (zh ? "(无输出)" : "(no output)") }],
+        okLabel: zh ? "关闭" : "Close",
+        cancelLabel: "",
+        danger: !result.ok,
+      });
+      btn.textContent = zh ? "测试" : "Test";
+      btn.disabled = false;
     },
     "mm-act-test": async (btn) => {
       const id = btn.dataset.id;

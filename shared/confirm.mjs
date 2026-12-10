@@ -29,7 +29,7 @@ function injectStyles() {
 }
 .mm-dialog-title { font-weight: 650; font-size: 14px; margin-bottom: 8px; }
 .mm-dialog-title.mm-danger { color: #ff7d80; }
-.mm-dialog-body { white-space: pre-wrap; word-break: break-word; opacity: 0.9; }
+.mm-dialog-body { white-space: pre-wrap; word-break: break-word; opacity: 0.9; max-height: 300px; overflow-y: auto; }
 .mm-dialog-body code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; background: rgba(255,255,255,0.1); border-radius: 4px; padding: 1px 5px; word-break: break-all; }
 .mm-dialog-input {
   margin-top: 10px; width: 100%; box-sizing: border-box;
@@ -96,7 +96,11 @@ export function askConfirm({
     const okBtn = overlay.querySelector(".mm-ok");
     const cancelBtn = overlay.querySelector(".mm-cancel");
     okBtn.textContent = okLabel;
-    cancelBtn.textContent = cancelLabel;
+    if (cancelLabel) {
+      cancelBtn.textContent = cancelLabel;
+    } else {
+      cancelBtn.style.display = "none";
+    }
 
     let done = false;
     const finish = (result, why) => {
