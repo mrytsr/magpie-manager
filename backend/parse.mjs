@@ -99,7 +99,7 @@ export function parseLs(text) {
       effort,
       thinking,
       configPath,
-      connected: Boolean(configPath) && !notFound && model !== null,
+      connected: Boolean(configPath) && !notFound && model !== null && model.includes("magpie/"),
       statusText: status || null,
     });
   }

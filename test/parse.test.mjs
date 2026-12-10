@@ -33,7 +33,7 @@ test("parseLs: parses all agent rows and skips log lines", () => {
   assert.equal(agents[0].model, "deepseek-v4-flash");
   assert.equal(agents[0].effort, null);
   assert.equal(agents[0].configPath, "~/.claude/settings.json");
-  assert.equal(agents[0].connected, true);
+  assert.equal(agents[0].connected, false); // model does not contain "magpie/"
 });
 
 test("parseLs: null-model agents are not connected", () => {
