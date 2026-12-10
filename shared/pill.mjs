@@ -260,8 +260,10 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
         // 自动选中 agent 当前正在用的模型
         const agent = (agentsCache?.ok ? agentsCache.agents : []).find((a) => a.id === agentId);
         if (agent?.model) {
-          const match = modelSel.querySelector(`option[value="${CSS.escape(agent.model)}"]`);
-          if (match) modelSel.value = agent.model;
+          const modelToFind = agent.model.replace(/^magpie\//, "");
+          const match = modelSel.querySelector(`option[value="${CSS.escape(modelToFind)}"]`)
+            || [...modelSel.options].find(o => o.value.endsWith("/" + modelToFind.split("/").pop()));
+          if (match) modelSel.value = match.value;
         }
       } catch {
         modelSel.innerHTML = `<option value="">${esc(L.none)}</option>`;
