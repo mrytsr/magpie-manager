@@ -958,7 +958,7 @@ export async function mount(root, api) {
         parts.push(
           `<div class="mm-card-item">` +
             `<div class="mm-card-head"><b>${esc(acc.agent)}</b>${acc.plan ? `<span class="mm-badge">${esc(acc.plan)}</span>` : ""}${acc.user ? `<span class="mm-dim">${esc(acc.user)}</span>` : ""}` +
-            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-refresh">${esc(L.refreshAccBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-checkin">${esc(L.checkinBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-test" class="mm-act-test mm-btn-small" data-id="${esc(acc.agent)}">${esc(L.testAcc)}</button><button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">${esc(L.delAcc)}</button></span></div>` +
+            `<span class="mm-card-actions"><button type="button" class="mm-button mm-btn-small" data-action="acc-refresh">${esc(L.refreshAccBtn)}</button><button type="button" class="mm-button mm-btn-small" data-action="acc-checkin">${esc(L.checkinBtn)}</button><button type="button" class="mm-button mm-btn-small" class="mm-act-test mm-btn-small" data-id="${esc(acc.agent)}">${esc(L.testAcc)}</button><button type="button" class="mm-button mm-btn-small mm-btn-danger mm-act-accdel" data-agent="${esc(acc.agent)}">${esc(L.delAcc)}</button></span></div>` +
             (acc.active === false ? `<div class="mm-card-meta mm-dim">inactive</div>` : "") +
             wins
               .map((w) => {
