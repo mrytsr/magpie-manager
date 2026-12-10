@@ -1236,9 +1236,8 @@ export async function mount(root, api) {
 
   const actions = {
     "acc-test": async (btn) => {
-      const agent = btn.dataset.agent;
-      const pid = btn.dataset.pid || agent;
-      if (!agent || !pid) return;
+      const pid = btn.dataset.pid;
+      if (!pid) return;
       btn.disabled = true;
       btn.textContent = zh ? "测试中…" : "testing…";
       try {
