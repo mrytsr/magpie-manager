@@ -969,6 +969,7 @@ export async function mount(root, api) {
                   `</div>`;
               })
               .join("") +
+            (testResults[acc.agent] ? `<div class="mm-card-meta ${testResults[acc.agent].ok ? "mm-ok" : "mm-err"}">${testResults[acc.agent].ok ? "✓" : "✗"} ${esc(testResults[acc.agent].text || "")}</div>` : "") +
             `</div>`,
         );
       }
@@ -1003,23 +1004,14 @@ export async function mount(root, api) {
       btn.addEventListener("click", async () => {
         const id = btn.dataset.id;
         btn.disabled = true;
-        btn.textContent = zh ? "测试中…" : "…";
         try {
           const res = await invoke("testProvider", { id, confirm: true });
           const last = res?.output?.slice(-2)?.join(" · ") || "";
-          if (res?.ok) {
-            toast(zh ? "✓ 连通" : "✓ OK", true);
-            btn.textContent = zh ? "✓ 连通" : "✓ OK";
-          } else {
-            toast(`${zh ? "✗ 失败" : "✗ fail"} — ${String(res?.error || last || "").slice(0, 160)}`, false);
-            btn.textContent = zh ? "✗ 失败" : "✗ fail";
-          }
+          testResults[id] = { ok: Boolean(res?.ok), text: String(last).slice(0, 160) };
         } catch (err) {
-          toast(zh ? "✗ 失败" : "✗ fail", false);
-          btn.textContent = zh ? "✗ 失败" : "✗ fail";
-        } finally {
-          setTimeout(() => { btn.disabled = false; btn.textContent = zh ? "测试" : "Test"; }, 5000);
+          testResults[id] = { ok: false, text: String(err?.message || err).slice(0, 160) };
         }
+        renderProviders();
       });
     }
     for (const btn of contentEl.querySelectorAll(".mm-act-accdel")) {
