@@ -685,9 +685,6 @@ export async function mount(root, api) {
     }
     parts.push(`</div>`);
 
-    if (data.statusline?.line) {
-      parts.push(`<div class="mm-card"><div class="mm-card-title">${esc(L.statusline)}</div><div class="mm-statusline">${esc(data.statusline.line)}</div></div>`);
-    }
 
     parts.push(`<div class="mm-card"><div class="mm-card-title">${esc(L.usageSummary)}</div>`);
     parts.push(periodChips());
