@@ -200,6 +200,9 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
     try { localStorage.setItem("magpie.mm.agentsCache", JSON.stringify(v)); } catch {}
   };
   let quotasCache = null;
+  let statusSnap = null;
+  let usageSnap = null;
+  let lastSnapshot = null;
   try { quotasCache = JSON.parse(localStorage.getItem("magpie.mm.quotasCache") || "null"); } catch {}
   const saveQuotasCache = (v) => {
     quotasCache = v;
@@ -364,8 +367,17 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
     }
     popover = document.createElement("div");
     popover.className = "mm-popover";
-    popover.innerHTML = `<div class="mm-pop-info"><div class="mm-row mm-dim">${esc(zh ? "加载中…" : "Loading…")}</div></div><div class="mm-switch"></div>`;
+    popover.innerHTML = `<div class="mm-pop-info"></div><div class="mm-switch"></div>`;
     document.body.appendChild(popover);
+    // 有缓存 → 立即渲染上次数据（不闪 loading）
+    const hasCache = agentsCache?.ok && (quotasCache?.ok || quotasCache?.data);
+    if (hasCache) {
+      try {
+        renderInfo(popover.querySelector(".mm-pop-info"), zh, { status: statusSnap, usage: usageSnap, quotas: quotasCache, agentsCache }, window.__mmAgentSel?.value || readSelectedAgent() || inferConnectedAgent()?.id || null);
+      } catch { /* refresh 会重渲染 */ }
+    } else {
+      popover.querySelector(".mm-pop-info").innerHTML = `<div class="mm-row mm-dim">${esc(zh ? "加载中…" : "Loading…")}</div>`;
+    }
     positionPopover();
     const switcher = buildSwitcher(popover.querySelector(".mm-switch"));
     switcher.reload();
@@ -383,6 +395,9 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
         invoke("getAgents").catch(() => null),
       ]);
       if (quotas?.ok) saveQuotasCache(quotas);
+      statusSnap = status;
+      usageSnap = usage;
+      lastSnapshot = { data: { status, usage, quotas: quotas?.ok ? quotas : quotasCache, agentsCache }, selectedId: window.__mmAgentSel?.value || readSelectedAgent() || inferConnectedAgent()?.id || null };
       if (agentsFresh?.ok) saveAgentsCache(agentsFresh);
       if (disposed) return;
       dotEl.className = `mm-dot mm-dot--${dotClass(status)}`;
