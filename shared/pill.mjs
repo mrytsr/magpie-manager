@@ -99,8 +99,8 @@ function dotTitle(status, zh) {
   return zh ? `服务状态：${status?.service?.active || "unknown"}` : `service: ${status?.service?.active || "unknown"}`;
 }
 
-function renderInfo(el, zh, data) {
-  const { status, statusline, usage, quotas } = data;
+function renderInfo(el, zh, data, selectedAgentId) {
+  const { status, usage, quotas } = data;
   const L = {
     service: zh ? "服务" : "Service",
     uptime: zh ? "运行" : "Uptime",
@@ -138,8 +138,14 @@ function renderInfo(el, zh, data) {
     );
   }
   if (quotas?.ok && Array.isArray(quotas.data?.data)) {
+    // 只显示当前选中 agent 的 provider 的额度
+    // agent.model = "magpie/<provider>/<model>" → provider 是第二段
+    const agentModel = (data.agentsCache?.ok ? (data.agentsCache.agents || []) : []).find(a => a.id === selectedAgentId)?.model || null;
+    const providerId = agentModel ? agentModel.split("/")[1] || null : null;
     const wins = [];
     for (const p of quotas.data.data) {
+      // provider 过滤：p.id 或 p.provider 等于 providerId 时才显示；无 providerId 时全部显示
+      if (providerId && p.id !== providerId && p.provider !== providerId && p.name !== providerId) continue;
       for (const w of Array.isArray(p.windows) ? p.windows : []) {
         const pct = quotaLeftPct(w);
         if (pct === null) continue;
@@ -224,6 +230,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
       <div class="mm-row"><span class="mm-sw-status mm-dim"></span><button type="button" class="mm-switch-btn mm-primary mm-sw-apply">${esc(L.apply)}</button></div>
     `;
     const agentSel = container.querySelector(".mm-sw-agent");
+    window.__mmAgentSel = agentSel;  // 供 renderInfo 读取当前选中
     const modelSel = container.querySelector(".mm-sw-model");
     const applyBtn = container.querySelector(".mm-sw-apply");
     const statusEl = container.querySelector(".mm-sw-status");
@@ -350,7 +357,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
       const credits = statusline?.line?.match(/Total credits\s+(\d+)%/);
       extraEl.textContent = credits ? `${credits[1]}%` : Number.isFinite(Number(u.cost)) ? fmtCost(u.cost) : "";
       if (popover) {
-        renderInfo(popover.querySelector(".mm-pop-info"), zh, { status, statusline, usage, quotas });
+        renderInfo(popover.querySelector(".mm-pop-info"), zh, { status, usage, quotas, agentsCache }, agentSel ? agentSel.value : null);
         positionPopover();
       }
     } catch {
