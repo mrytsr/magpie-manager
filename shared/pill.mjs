@@ -376,7 +376,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
           // 找月限窗口（name 含 Month/month/月），否则取最后一个窗口
           const month = prov.windows.find(w => /month|月/i.test(w.name || "")) || prov.windows[prov.windows.length - 1];
           const pct = month ? quotaLeftPct(month) : null;
-          if (pct !== null) pillPct = Math.round((1 - pct) * 100); // 显示已用百分比
+          if (pct !== null) pillPct = Math.round(pct * 100); // 显示剩余百分比
         }
       } catch { /* fallback below */ }
       if (pillPct !== null) {
