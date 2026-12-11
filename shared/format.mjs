@@ -71,16 +71,20 @@ export function fmtDate(iso) {
  * `remaining`/`used` are percentages — prefer amount, fall back to percent.
  * Returns null when the window has no usable numbers.
  */
-export function quotaLeftPct(w) {
+/**
+ * 返回配额窗口的【已用】比例（0-1）。接口语义：
+ *   used / remaining = 百分比（已用/剩余，两者和为 100）
+ *   amount / limit   = 绝对值（已用量 / 上限）
+ * 统一显示已用百分比（与 magpie statusline 语义一致）。
+ */
+export function quotaUsedPct(w) {
   const limit = Number(w?.limit);
   if (!Number.isFinite(limit) || limit <= 0) return null;
   const amount = Number(w?.amount);
   if (Number.isFinite(amount)) return Math.max(0, Math.min(1, amount / limit));
-  const remaining = Number(w?.remaining);
   const used = Number(w?.used);
-  if (Number.isFinite(remaining) && Number.isFinite(used) && Math.abs(remaining + used - 100) < 1e-6) {
-    return Math.max(0, Math.min(1, remaining / 100));
-  }
-  if (Number.isFinite(remaining) && remaining <= limit) return Math.max(0, Math.min(1, remaining / limit));
+  if (Number.isFinite(used) && used <= 100) return Math.max(0, Math.min(1, used / 100));
+  const remaining = Number(w?.remaining);
+  if (Number.isFinite(remaining) && remaining <= 100) return Math.max(0, Math.min(1, 1 - remaining / 100));
   return null;
 }

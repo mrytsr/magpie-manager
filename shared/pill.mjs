@@ -11,7 +11,7 @@
  * inside Shadow-DOM widgets and the Web page.
  */
 
-import { esc, fmtInt, fmtTokens, fmtCost, fmtDuration, quotaLeftPct } from "./format.mjs";
+import { esc, fmtInt, fmtTokens, fmtCost, fmtDuration, quotaUsedPct } from "./format.mjs";
 import { askConfirm } from "./confirm.mjs";
 
 
@@ -150,7 +150,7 @@ function renderInfo(el, zh, data, selectedAgentId) {
       // provider 过滤：p.id 或 p.provider 等于 providerId 时才显示；无 providerId 时全部显示
       if (providerId && p.id !== providerId && p.provider !== providerId && p.name !== providerId) continue;
       for (const w of Array.isArray(p.windows) ? p.windows : []) {
-        const pct = quotaLeftPct(w);
+        const pct = quotaUsedPct(w);
         if (pct === null) continue;
         wins.push({ name: w.name || p.name, pct, display: w.display || null });
       }

@@ -8,7 +8,7 @@
  * listeners (change/input, no re-render on every keystroke).
  */
 
-import { esc, fmtInt, fmtTokens, fmtCost, fmtDuration, fmtDate, quotaLeftPct } from "../shared/format.mjs";
+import { esc, fmtInt, fmtTokens, fmtCost, fmtDuration, fmtDate, quotaUsedPct } from "../shared/format.mjs";
 import { askConfirm } from "../shared/confirm.mjs";
 
 export async function mount(root, api) {
@@ -716,7 +716,7 @@ export async function mount(root, api) {
         const wins = Array.isArray(p.windows) ? p.windows : [];
         if (!wins.length) parts.push(`<div class="mm-note mm-dim">—</div>`);
         for (const w of wins) {
-          const pct = quotaLeftPct(w);
+          const pct = quotaUsedPct(w);
           const cls = pct === null ? "ok" : pct > 0.3 ? "ok" : pct > 0.1 ? "warn" : "down";
           parts.push(
             `<div class="mm-q"><span class="mm-q-name">${esc(w.name || "quota")}</span>` +
@@ -957,7 +957,7 @@ export async function mount(root, api) {
             (acc.active === false ? `<div class="mm-card-meta mm-dim">inactive</div>` : "") +
             wins
               .map((w) => {
-                const pct = quotaLeftPct(w);
+                const pct = quotaUsedPct(w);
                 const cls = pct === null ? "ok" : pct > 0.3 ? "ok" : pct > 0.1 ? "warn" : "down";
                 return `<div class="mm-q"><span class="mm-q-name">${esc(w.name || "")}</span>` +
                   `<span class="mm-bar"><span class="mm-bar-fill mm-bar--${cls}" style="width:${pct === null ? 100 : (pct * 100).toFixed(1)}%"></span></span>` +
