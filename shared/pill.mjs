@@ -140,7 +140,7 @@ function renderInfo(el, zh, data, selectedAgentId) {
   if (quotas?.ok && Array.isArray(quotas.data?.data)) {
     // 只显示当前选中 agent 的 provider 的额度
     // agent.model = "magpie/<provider>/<model>" → provider 是第二段
-    const agentModel = (data.agentsCache?.ok ? (data.agentsCache.agents || []) : []).find(a => a.id === selectedAgentId)?.model || null;
+    const agentModel = selectedAgentId && (data.agentsCache?.ok ? (data.agentsCache.agents || []) : []).find(a => a.id === selectedAgentId)?.model || null;
     const providerId = agentModel ? agentModel.split("/")[1] || null : null;
     const wins = [];
     for (const p of quotas.data.data) {
@@ -357,7 +357,13 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
       const credits = statusline?.line?.match(/Total credits\s+(\d+)%/);
       extraEl.textContent = credits ? `${credits[1]}%` : Number.isFinite(Number(u.cost)) ? fmtCost(u.cost) : "";
       if (popover) {
-        renderInfo(popover.querySelector(".mm-pop-info"), zh, { status, usage, quotas, agentsCache }, agentSel ? agentSel.value : null);
+        try {
+          renderInfo(popover.querySelector(".mm-pop-info"), zh, { status, usage, quotas, agentsCache }, window.__mmAgentSel ? window.__mmAgentSel.value : null);
+        } catch (e) {
+          console.warn("[mm] renderInfo fail:", e?.message || e);
+          const info = popover.querySelector(".mm-pop-info");
+          if (info) info.innerHTML = `<div class="mm-row mm-dim">…</div>`;
+        }
         positionPopover();
       }
     } catch {
