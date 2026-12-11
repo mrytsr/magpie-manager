@@ -199,6 +199,24 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
     agentsCache = v;
     try { localStorage.setItem("magpie.mm.agentsCache", JSON.stringify(v)); } catch {}
   };
+  let quotasCache = null;
+  try { quotasCache = JSON.parse(localStorage.getItem("magpie.mm.quotasCache") || "null"); } catch {}
+  const saveQuotasCache = (v) => {
+    quotasCache = v;
+    try { localStorage.setItem("magpie.mm.quotasCache", JSON.stringify(v)); } catch {}
+  };
+  // 用户手动选定的 agent（弹窗下拉），跨刷新记住；兜底：connected 的 agent
+  const SEL_KEY = "magpie.mm.selectedAgent";
+  const readSelectedAgent = () => {
+    try { return localStorage.getItem(SEL_KEY) || null; } catch { return null; }
+  };
+  const saveSelectedAgent = (id) => {
+    try { id ? localStorage.setItem(SEL_KEY, id) : localStorage.removeItem(SEL_KEY); } catch {}
+  };
+  const inferConnectedAgent = () => {
+    const list = agentsCache?.ok ? (agentsCache.agents || []) : [];
+    return list.find(a => a.connected) || null;
+  };
 
   const el = document.createElement("button");
   el.type = "button";
@@ -286,7 +304,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
       }
     }
 
-    agentSel.addEventListener("change", () => loadModels(agentSel.value));
+    agentSel.addEventListener("change", () => { saveSelectedAgent(agentSel.value); loadModels(agentSel.value); });
     applyBtn.addEventListener("click", async () => {
       const agentId = agentSel.value;
       const model = modelSel.value;
@@ -327,6 +345,10 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
         try {
           saveAgentsCache(await invoke("getAgents").catch(() => null));
           fillAgents(agentsCache?.ok ? agentsCache.agents : []);
+          const remembered = readSelectedAgent();
+          if (remembered && agentSel.querySelector(`option[value="${CSS.escape(remembered)}"]`)) {
+            agentSel.value = remembered;
+          }
           await loadModels(agentSel.value);
         } catch {
           fillAgents([]);
@@ -353,12 +375,15 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
   async function refresh(force = false) {
     if (disposed) return;
     try {
-      const [status, statusline, usage, quotas] = await Promise.all([
+      const [status, statusline, usage, quotas, agentsFresh] = await Promise.all([
         invoke("getStatus").catch(() => null),
         invoke("getStatusline").catch(() => null),
         invoke("getUsage", { period: "today" }).catch(() => null),
         invoke("getQuotas").catch(() => null),
+        invoke("getAgents").catch(() => null),
       ]);
+      if (quotas?.ok) saveQuotasCache(quotas);
+      if (agentsFresh?.ok) saveAgentsCache(agentsFresh);
       if (disposed) return;
       dotEl.className = `mm-dot mm-dot--${dotClass(status)}`;
       el.title = dotTitle(status, zh);
@@ -366,11 +391,11 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
       // 优先显示当前选中 agent 的 provider 的月限用量%
       let pillPct = null;
       try {
-        const selectedId = window.__mmAgentSel ? window.__mmAgentSel.value : null;
-        const agent = agentsCache?.ok ? (agentsCache.agents || []).find(a => a.id === selectedId) : null;
+        const selectedId = window.__mmAgentSel?.value || readSelectedAgent() || inferConnectedAgent()?.id || null;
+        const agent = selectedId && agentsCache?.ok ? (agentsCache.agents || []).find(a => a.id === selectedId) : null;
         const agentModel = agent?.model || "";
         const providerId = agentModel.includes("magpie/") ? agentModel.split("/")[1] : null;
-        const qdata = quotas?.data?.data || [];
+        const qdata = quotasCache?.data?.data || quotas?.data?.data || [];
         const prov = providerId ? qdata.find(p => p.id === providerId || p.provider === providerId) : qdata[0];
         if (prov && Array.isArray(prov.windows)) {
           // 找月限窗口（name 含 Month/month/月），否则取最后一个窗口
@@ -387,7 +412,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
       }
       if (popover) {
         try {
-          renderInfo(popover.querySelector(".mm-pop-info"), zh, { status, usage, quotas, agentsCache }, window.__mmAgentSel ? window.__mmAgentSel.value : null);
+          renderInfo(popover.querySelector(".mm-pop-info"), zh, { status, usage, quotas: quotas?.ok ? quotas : quotasCache, agentsCache }, window.__mmAgentSel?.value || readSelectedAgent() || inferConnectedAgent()?.id || null);
         } catch (e) {
           console.warn("[mm] renderInfo fail:", e?.message || e);
           const info = popover.querySelector(".mm-pop-info");
