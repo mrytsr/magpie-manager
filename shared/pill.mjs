@@ -190,6 +190,12 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
   let popover = null;
   let timer = null;
   let agentsCache = null;
+  // 照官方 keepPick 模式：跨刷新记住上次的 agent 列表，首次打开立即有数据（不再闪 loading→纠正）
+  try { agentsCache = JSON.parse(localStorage.getItem("magpie.mm.agentsCache") || "null"); } catch {}
+  const saveAgentsCache = (v) => {
+    agentsCache = v;
+    try { localStorage.setItem("magpie.mm.agentsCache", JSON.stringify(v)); } catch {}
+  };
 
   const el = document.createElement("button");
   el.type = "button";
@@ -316,7 +322,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
       async reload() {
         statusEl.textContent = "";
         try {
-          if (!agentsCache) agentsCache = await invoke("getAgents").catch(() => null);
+          saveAgentsCache(await invoke("getAgents").catch(() => null));
           fillAgents(agentsCache?.ok ? agentsCache.agents : []);
           await loadModels(agentSel.value);
         } catch {
