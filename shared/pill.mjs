@@ -28,7 +28,8 @@ function injectStyles() {
   border: 1px solid rgba(128,128,128,0.35); background: rgba(128,128,128,0.08);
   color: inherit; cursor: pointer; max-width: 260px;
 }
-.mm-pill-label { font-weight: 600; }
+.mm-pill-logo { display: inline-flex; align-items: center; height: 16px; }
+.mm-pill-logo svg { height: 16px; width: 16px; display: block; }
 .mm-pill-extra { opacity: 0.8; font-variant-numeric: tabular-nums; }
 .mm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .mm-dot--ok { background: #30a46c; } .mm-dot--warn { background: #f5a524; }
@@ -202,7 +203,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
   el.className = "mm-pill";
   el.innerHTML =
     `<span class="mm-dot mm-dot--none"></span>` +
-    `<span class="mm-pill-label">Magpie</span>` +
+    `<span class="mm-pill-logo">${logo_svg.replace("`", "")}</span>` +
     `<span class="mm-pill-extra"></span>`;
   const dotEl = el.querySelector(".mm-dot");
   const extraEl = el.querySelector(".mm-pill-extra");
