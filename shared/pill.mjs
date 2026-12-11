@@ -37,7 +37,8 @@ const css = `
 .mm-dot--ok { background: #30a46c; } .mm-dot--warn { background: #f5a524; }
 .mm-dot--down { background: #e5484d; } .mm-dot--none { background: rgba(128,128,128,0.5); }
 .mm-popover {
-  position: fixed; z-index: 2147483000; width: 300px; box-sizing: border-box;
+  position: fixed; z-index: 2147483000; width: 300px;
+  visibility: hidden; box-sizing: border-box;
   background: #1e2128; color: #e8eaf0;
   border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
   box-shadow: 0 8px 28px rgba(0,0,0,0.4); padding: 10px 12px;
@@ -255,6 +256,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
     if (top + ph > window.innerHeight - 8) top = Math.max(8, rect.top - ph - 8);
     popover.style.left = `${left}px`;
     popover.style.top = `${top}px`;
+    popover.style.visibility = "visible";
   }
 
   /* --------------------------------------------------- model switcher */
@@ -402,6 +404,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
     popover.className = "mm-popover";
     popover.innerHTML = `<div class="mm-pop-info"></div><div class="mm-switch"></div>`;
     document.body.appendChild(popover);
+    requestAnimationFrame(() => positionPopover());
     // 有缓存 → 立即渲染上次数据（不闪 loading）
     const hasCache = agentsCache?.ok && (quotasCache?.ok || quotasCache?.data);
     if (hasCache) {
@@ -413,7 +416,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
     }
     positionPopover();
     const switcher = buildSwitcher(popover.querySelector(".mm-switch"));
-    switcher.reload();
+    switcher.reload().then(() => { if (!disposed) positionPopover(); });
     refresh(true);
   }
 

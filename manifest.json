@@ -5,7 +5,7 @@
     "en": "Magpie Manager",
     "zh-CN": "Magpie 管家"
   },
-  "version": "1.7.13",
+  "version": "1.7.14",
   "description": {
     "en": "Monitor and manage the local Magpie gateway: service status, per-agent models, provider quotas, usage, and live service logs.",
     "zh-CN": "监控并管理本机 Magpie 网关：服务状态、各 agent 当前模型、provider 额度、用量统计与服务日志实时流。"
