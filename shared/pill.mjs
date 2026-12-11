@@ -375,8 +375,8 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
         if (prov && Array.isArray(prov.windows)) {
           // 找月限窗口（name 含 Month/month/月），否则取最后一个窗口
           const month = prov.windows.find(w => /month|月/i.test(w.name || "")) || prov.windows[prov.windows.length - 1];
-          const pct = month ? quotaLeftPct(month) : null;
-          if (pct !== null) pillPct = Math.round(pct * 100); // 显示剩余百分比
+          const pct = month ? quotaUsedPct(month) : null;
+          if (pct !== null) pillPct = Math.round(pct * 100); // 已用百分比
         }
       } catch { /* fallback below */ }
       if (pillPct !== null) {
