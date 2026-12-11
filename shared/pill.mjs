@@ -374,7 +374,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
         extraEl.textContent = `${pillPct}%`;
       } else {
         const credits = statusline?.line?.match(/Total credits\s+(\d+)%/);
-        extraEl.textContent = credits ? `${credits[1]}%` : Number.isFinite(Number(u.cost)) ? fmtCost(u.cost) : "";
+        extraEl.textContent = credits ? `${credits[1]}%` : fmtTokens(Number(u.input || 0) + Number(u.output || 0));
       }
       if (popover) {
         try {
