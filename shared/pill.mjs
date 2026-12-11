@@ -354,8 +354,28 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
       dotEl.className = `mm-dot mm-dot--${dotClass(status)}`;
       el.title = dotTitle(status, zh);
       const u = usage?.data || {};
-      const credits = statusline?.line?.match(/Total credits\s+(\d+)%/);
-      extraEl.textContent = credits ? `${credits[1]}%` : Number.isFinite(Number(u.cost)) ? fmtCost(u.cost) : "";
+      // 优先显示当前选中 agent 的 provider 的月限用量%
+      let pillPct = null;
+      try {
+        const selectedId = window.__mmAgentSel ? window.__mmAgentSel.value : null;
+        const agent = agentsCache?.ok ? (agentsCache.agents || []).find(a => a.id === selectedId) : null;
+        const agentModel = agent?.model || "";
+        const providerId = agentModel.includes("magpie/") ? agentModel.split("/")[1] : null;
+        const qdata = quotas?.data?.data || [];
+        const prov = providerId ? qdata.find(p => p.id === providerId || p.provider === providerId) : qdata[0];
+        if (prov && Array.isArray(prov.windows)) {
+          // 找月限窗口（name 含 Month/month/月），否则取最后一个窗口
+          const month = prov.windows.find(w => /month|月/i.test(w.name || "")) || prov.windows[prov.windows.length - 1];
+          const pct = month ? quotaLeftPct(month) : null;
+          if (pct !== null) pillPct = Math.round((1 - pct) * 100); // 显示已用百分比
+        }
+      } catch { /* fallback below */ }
+      if (pillPct !== null) {
+        extraEl.textContent = `${pillPct}%`;
+      } else {
+        const credits = statusline?.line?.match(/Total credits\s+(\d+)%/);
+        extraEl.textContent = credits ? `${credits[1]}%` : Number.isFinite(Number(u.cost)) ? fmtCost(u.cost) : "";
+      }
       if (popover) {
         try {
           renderInfo(popover.querySelector(".mm-pop-info"), zh, { status, usage, quotas, agentsCache }, window.__mmAgentSel ? window.__mmAgentSel.value : null);
