@@ -203,6 +203,13 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
   let statusSnap = null;
   let usageSnap = null;
   let lastSnapshot = null;
+  // 每 agent 的模型列表缓存（弹窗打开立即渲染，后台更新）
+  let modelsCache = {};
+  try { modelsCache = JSON.parse(localStorage.getItem("magpie.mm.modelsCache") || "{}"); } catch {}
+  const saveModelsCache = (agentId, models) => {
+    modelsCache[agentId] = { ok: true, models, at: Date.now() };
+    try { localStorage.setItem("magpie.mm.modelsCache", JSON.stringify(modelsCache)); } catch {}
+  };
   try { quotasCache = JSON.parse(localStorage.getItem("magpie.mm.quotasCache") || "null"); } catch {}
   const saveQuotasCache = (v) => {
     quotasCache = v;
@@ -286,6 +293,7 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
       try {
         const res = await invoke("getModels", { agent: agentId });
         const models = res?.ok && Array.isArray(res.models) ? res.models : [];
+        if (models.length) saveModelsCache(agentId, models);
         modelSel.innerHTML = models.length
           ? models
               .map(
@@ -345,6 +353,29 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
     return {
       async reload() {
         statusEl.textContent = "";
+        // 先用缓存渲染（agentsCache 已是 localStorage 持久化的）
+        fillAgents(agentsCache?.ok ? agentsCache.agents : []);
+        const remembered = readSelectedAgent();
+        if (remembered && agentSel.querySelector(`option[value="${CSS.escape(remembered)}"]`)) {
+          agentSel.value = remembered;
+        }
+        // 模型下拉：有缓存立即渲染
+        const cachedModels = modelsCache[agentSel.value];
+        if (cachedModels?.ok && Array.isArray(cachedModels.models) && cachedModels.models.length) {
+          modelSel.innerHTML = cachedModels.models
+            .map((m) => `<option value="${esc(m.id)}">${esc(m.id)}${m.name && m.name !== m.id ? ` · ${esc(m.name)}` : ""}</option>`)
+            .join("");
+          const agent = (agentsCache?.ok ? agentsCache.agents : []).find((a) => a.id === agentSel.value);
+          if (agent?.model) {
+            const modelToFind = agent.model.replace(/^magpie\//, "");
+            const match = modelSel.querySelector(`option[value="${CSS.escape(modelToFind)}"]`)
+              || [...modelSel.options].find(o => o.value.endsWith("/" + modelToFind.split("/").pop()));
+            if (match) modelSel.value = match.value;
+          }
+        } else {
+          modelSel.innerHTML = `<option value="">${esc(L.loading)}</option>`;
+        }
+        // 后台更新 agents + models
         try {
           saveAgentsCache(await invoke("getAgents").catch(() => null));
           fillAgents(agentsCache?.ok ? agentsCache.agents : []);
@@ -352,6 +383,8 @@ export function createPill(api, { pollMs = POLL_MS } = {}) {
           if (remembered && agentSel.querySelector(`option[value="${CSS.escape(remembered)}"]`)) {
             agentSel.value = remembered;
           }
+          const res = await invoke("getModels", { agent: agentSel.value }).catch(() => null);
+          if (res?.ok && Array.isArray(res.models)) saveModelsCache(agentSel.value, res.models);
           await loadModels(agentSel.value);
         } catch {
           fillAgents([]);
