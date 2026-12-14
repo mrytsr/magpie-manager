@@ -45,6 +45,7 @@ export async function activate(api) {
     const pill = createPill(api, { pollMs: 15000 });
     const wrap = document.createElement("div");
     wrap.className = "mm-web-root";
+    wrap.style.marginLeft = "auto";  // flex 布局中推到最右
     wrap.appendChild(pill.el);
     host.appendChild(wrap);
     if (typeof mount.dispose === "function") disposers.push(mount.dispose);
